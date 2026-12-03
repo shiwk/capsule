@@ -9,6 +9,8 @@ applications:
 - `Policy` — sandbox/network/tools/max turns/wall time/child limits;
 - `ToolRegistry` / `Budget` / `TraceContext` — execution context;
 - `ProcessRunner` / `ProcessAgentRuntime` — harness process adapter;
+- `adapters/claude_code/claude_worker.py` — real Claude Code stdin/stdout
+  harness worker;
 - `ArtifactStore` — memory and filesystem artifacts;
 - `SecretProvider` — memory, env-allowlist and owner-only file secrets.
 
@@ -56,9 +58,10 @@ still belongs to the caller; Capsule only carries and exposes it.
 
 ## Status
 
-First version: contracts, fake and process runtimes, artifact and secret
-adapters. Not yet included: Claude Code / Codex specific adapters, container
-sandbox, budget enforcement, artifact URI store and remote runtime transport.
+First version: contracts, fake and process runtimes, a Claude Code harness
+worker, artifact and secret adapters. Not yet included: Codex adapter,
+container sandbox, budget enforcement, artifact URI store and remote runtime
+transport.
 
 ## Rules
 
