@@ -8,8 +8,9 @@ by agent runners and embedded applications:
 - `Policy` — sandbox/network/tools/max turns/wall time/child limits;
 - `ToolRegistry` / `Budget` / `TraceContext` — execution context;
 - `ProcessRunner` / `ProcessAgentRuntime` — harness process adapter;
-- `adapters/claude_code/claude_worker.py` — real Claude Code stdin/stdout
-  harness worker;
+- `adapters/claude_code/claude_worker.py` — Claude Code stdin/stdout harness
+  worker;
+- `adapters/codex/codex_worker.py` — Codex stdin/stdout harness worker;
 - `ArtifactStore` — memory and filesystem artifacts;
 - `SecretProvider` — memory, env-allowlist and owner-only file secrets.
 
@@ -36,11 +37,10 @@ cmake --build /tmp/capsule-build --parallel
 ctest --test-dir /tmp/capsule-build --output-on-failure
 ```
 
-CTest runs three suites: `capsule_smoke` (contracts, fake runtime, process
+CTest runs four suites: `capsule_smoke` (contracts, fake runtime, process
 runtime), `capsule_io_test` (filesystem artifacts, env/file secrets, policy
-environment injection) and `capsule_claude_worker` (20 Python unit tests for
-the Claude Code worker). They do not call a model or the network; the worker
-tests mock the Claude subprocess.
+environment injection), `capsule_claude_worker` and `capsule_codex_worker`.
+The worker suites mock their CLIs and do not call a model or the network.
 
 `ProcessAgentRuntime` exposes `prompt_ref`, `policy.sandbox`, `policy.network`,
 tool names, max turns, wall seconds, max children and max depth through
@@ -49,10 +49,9 @@ still belongs to the caller; Capsule only carries and exposes it.
 
 ## Status
 
-First version: contracts, fake and process runtimes, a Claude Code harness
-worker, artifact and secret adapters. Not yet included: Codex adapter,
-container sandbox, budget enforcement, artifact URI store and remote runtime
-transport.
+First version: contracts, fake and process runtimes, Claude Code and Codex
+harness workers, artifact and secret adapters. Not yet included: container
+sandbox, budget enforcement, artifact URI store and remote runtime transport.
 
 ## Rules
 

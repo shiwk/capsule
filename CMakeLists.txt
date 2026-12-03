@@ -64,5 +64,11 @@ if(CAPSULE_BUILD_TESTS)
                     -s ${CMAKE_CURRENT_SOURCE_DIR}/adapters/claude_code
                     -p "test_*.py" -v
         )
+        add_test(
+            NAME capsule_codex_worker
+            COMMAND ${Python3_EXECUTABLE} -m unittest discover
+                    -s ${CMAKE_CURRENT_SOURCE_DIR}/adapters/codex
+                    -p "test_*.py" -v
+        )
     endif()
 endif()
