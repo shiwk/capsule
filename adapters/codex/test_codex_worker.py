@@ -114,6 +114,11 @@ class PromptTests(unittest.TestCase):
 
 
 class OutputTests(unittest.TestCase):
+    def test_schema_requires_every_property(self):
+        properties = set(worker.OUTPUT_SCHEMA["properties"])
+        required = set(worker.OUTPUT_SCHEMA["required"])
+        self.assertEqual(properties, required)
+
     def test_parses_json_object(self):
         self.assertEqual(
             {"output": "done"}, worker.parse_output('{"output":"done"}')

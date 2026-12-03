@@ -27,7 +27,7 @@ OUTPUT_SCHEMA = {
         "summary": {"type": "string"},
         "artifacts": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["output"],
+    "required": ["output", "summary", "artifacts"],
     "additionalProperties": False,
 }
 
