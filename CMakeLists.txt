@@ -51,4 +51,18 @@ if(CAPSULE_BUILD_TESTS)
     add_executable(capsule_smoke tests/capsule_smoke.cpp)
     target_link_libraries(capsule_smoke PRIVATE capsule)
     add_test(NAME capsule_smoke COMMAND capsule_smoke)
+
+    add_executable(capsule_io_test tests/capsule_io_test.cpp)
+    target_link_libraries(capsule_io_test PRIVATE capsule)
+    add_test(NAME capsule_io_test COMMAND capsule_io_test)
+
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(
+            NAME capsule_claude_worker
+            COMMAND ${Python3_EXECUTABLE} -m unittest discover
+                    -s ${CMAKE_CURRENT_SOURCE_DIR}/adapters/claude_code
+                    -p "test_*.py" -v
+        )
+    endif()
 endif()

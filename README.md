@@ -48,8 +48,11 @@ cmake --build /tmp/capsule-build --parallel
 ctest --test-dir /tmp/capsule-build --output-on-failure
 ```
 
-The smoke test covers artifacts, secrets, the fake runtime and a POSIX process
-runtime round-trip. It does not call a model or the network.
+CTest runs three suites: `capsule_smoke` (contracts, fake runtime, process
+runtime), `capsule_io_test` (filesystem artifacts, env/file secrets, policy
+environment injection) and `capsule_claude_worker` (20 Python unit tests for
+the Claude Code worker). They do not call a model or the network; the worker
+tests mock the Claude subprocess.
 
 `ProcessAgentRuntime` exposes `prompt_ref`, `policy.sandbox`, `policy.network`,
 tool names, max turns, wall seconds, max children and max depth through
