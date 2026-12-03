@@ -8,6 +8,9 @@ by agent runners and embedded applications:
 - `Policy` — sandbox/network/tools/max turns/wall time/child limits;
 - `ToolRegistry` / `Budget` / `TraceContext` — execution context;
 - `ProcessRunner` / `ProcessAgentRuntime` — harness process adapter;
+- `ContainerSpec` / `dockerProcessSpec` — restricted Docker execution:
+  network none, read-only root, tmpfs, cap-drop, no-new-privileges, pids,
+  memory and CPU limits;
 - `adapters/claude_code/claude_worker.py` — Claude Code stdin/stdout harness
   worker;
 - `adapters/codex/codex_worker.py` — Codex stdin/stdout harness worker;
@@ -37,10 +40,11 @@ cmake --build /tmp/capsule-build --parallel
 ctest --test-dir /tmp/capsule-build --output-on-failure
 ```
 
-CTest runs four suites: `capsule_smoke` (contracts, fake runtime, process
+CTest runs five suites: `capsule_smoke` (contracts, fake runtime, process
 runtime), `capsule_io_test` (filesystem artifacts, env/file secrets, policy
-environment injection), `capsule_claude_worker` and `capsule_codex_worker`.
-The worker suites mock their CLIs and do not call a model or the network.
+environment injection), `capsule_sandbox_test` (Docker argv and limits),
+`capsule_claude_worker` and `capsule_codex_worker`. The worker suites mock
+their CLIs and do not call a model or the network.
 
 `ProcessAgentRuntime` exposes `prompt_ref`, `policy.sandbox`, `policy.network`,
 tool names, max turns, wall seconds, max children and max depth through
@@ -50,8 +54,9 @@ still belongs to the caller; Capsule only carries and exposes it.
 ## Status
 
 First version: contracts, fake and process runtimes, Claude Code and Codex
-harness workers, artifact and secret adapters. Not yet included: container
-sandbox, budget enforcement, artifact URI store and remote runtime transport.
+harness workers, a Docker container sandbox primitive, artifact and secret
+adapters. Not yet included: prebuilt harness images, budget enforcement,
+artifact URI store and remote runtime transport.
 
 ## Rules
 

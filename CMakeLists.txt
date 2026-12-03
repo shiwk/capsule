@@ -36,6 +36,14 @@ target_link_libraries(capsule_agent
         capsule_process
 )
 
+add_library(capsule_sandbox STATIC src/sandbox.cpp)
+target_include_directories(capsule_sandbox PUBLIC include)
+target_link_libraries(capsule_sandbox
+    PUBLIC
+        capsule_core
+        capsule_process
+)
+
 add_library(capsule INTERFACE)
 target_link_libraries(capsule
     INTERFACE
@@ -44,6 +52,7 @@ target_link_libraries(capsule
         capsule_artifact
         capsule_secret
         capsule_process
+        capsule_sandbox
 )
 
 if(CAPSULE_BUILD_TESTS)
@@ -55,6 +64,10 @@ if(CAPSULE_BUILD_TESTS)
     add_executable(capsule_io_test tests/capsule_io_test.cpp)
     target_link_libraries(capsule_io_test PRIVATE capsule)
     add_test(NAME capsule_io_test COMMAND capsule_io_test)
+
+    add_executable(capsule_sandbox_test tests/capsule_sandbox_test.cpp)
+    target_link_libraries(capsule_sandbox_test PRIVATE capsule)
+    add_test(NAME capsule_sandbox_test COMMAND capsule_sandbox_test)
 
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
