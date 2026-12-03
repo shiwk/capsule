@@ -96,7 +96,7 @@ class PromptTests(unittest.TestCase):
     def test_falls_back_to_job_json(self):
         prompt = worker.read_prompt(job(prompt_ref=""))
         self.assertIn("job-1", prompt)
-        self.assertIn("Execute this Takt job", prompt)
+        self.assertIn("Execute this job", prompt)
 
 
 class OutputTests(unittest.TestCase):

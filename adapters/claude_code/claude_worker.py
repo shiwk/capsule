@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Claude Code harness worker for Capsule/Takt.
+"""Claude Code harness worker for Capsule.
 
-stdin  : Takt job JSON
+stdin  : job JSON
 stdout : agent output JSON
 stderr : bounded error description
 
@@ -50,10 +50,10 @@ def read_prompt(job: dict[str, Any]) -> str:
         if path.is_file():
             return path.read_text(encoding="utf-8")
 
-    # Takt jobs normally carry a prompt_ref.  Keep a deterministic fallback so
-    # a manually submitted job still produces a useful, bounded prompt.
+    # Jobs normally carry a prompt_ref.  Keep a deterministic fallback so a
+    # manually submitted job still produces a useful, bounded prompt.
     return (
-        "Execute this Takt job.\n\n"
+        "Execute this job.\n\n"
         + json.dumps(job, ensure_ascii=False, indent=2)
         + "\n\nReturn the structured output described by the JSON schema."
     )

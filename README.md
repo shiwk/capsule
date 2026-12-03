@@ -1,8 +1,7 @@
 # Capsule
 
-Capsule is the agent runtime SDK. It is not a scheduler and not an event bus.
-It provides the bounded execution layer used by agent runners and embedded
-applications:
+Capsule is an agent runtime SDK. It provides the bounded execution layer used
+by agent runners and embedded applications:
 
 - `AgentRuntime` — the harness port;
 - `AgentSpec` / `AgentTask` / `AgentResult` — runtime contracts;
@@ -14,31 +13,20 @@ applications:
 - `ArtifactStore` — memory and filesystem artifacts;
 - `SecretProvider` — memory, env-allowlist and owner-only file secrets.
 
-## Where it sits
+## Integration
+
+A host process owns scheduling, prompt selection and policy generation. Capsule
+executes one bounded `AgentTask` through an `AgentRuntime` adapter:
 
 ```text
-Takt Controller   scheduling / flow / job / lease / quota
-        │
-        ▼
-Takt Runner       lease loop, sandbox, progress
-        │
-        ▼
-Capsule           AgentRuntime SDK
-        │
-        ▼
-Claude Code / Codex / process / fake
+host process
+  → AgentRuntime adapter
+  → Claude Code / Codex / process / fake
 ```
 
-Capsule does not own:
-
-- Flow, Job, Lease, Quota, Retry or Cancel;
-- the event bus;
-- prompt or product business logic;
-- model credentials in scheduler state.
-
-An application can also embed Capsule directly, for example as an agent role on
-Granada's event bus, but that adapter belongs to the application, not to
-Capsule.
+`ProcessAgentRuntime` provides the stdin/stdout adapter used by a host runner.
+Applications may embed Capsule directly; any event-loop or role integration
+belongs to the embedding application.
 
 ## Build
 
@@ -68,7 +56,7 @@ transport.
 
 ## Rules
 
-- Capsule never depends on Takt or Granada.
-- Capsule never decides what runs or when.
-- Capsule never stores credentials in task payloads or logs.
-- Product adapters and prompts live in the consuming application.
+- The host owns scheduling, prompt selection and task lifetime.
+- The host generates `Policy`; Capsule carries it into the runtime context.
+- Credentials are supplied per execution and never persisted by Capsule.
+- Harness-specific behavior stays behind an `AgentRuntime` adapter.

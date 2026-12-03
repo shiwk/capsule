@@ -1,11 +1,11 @@
 # Claude Code harness worker
 
-`claude_worker.py` is the stdin/stdout adapter between Capsule/Takt and
-headless Claude Code.
+`claude_worker.py` is the stdin/stdout adapter between Capsule and headless
+Claude Code.
 
 ```text
-Takt job JSON --stdin--> claude_worker.py --> claude -p --output-format json
-                                      <-- agent output JSON --stdout
+job JSON --stdin--> claude_worker.py --> claude -p --output-format json
+                              <-- agent output JSON --stdout
 ```
 
 ## Run
@@ -14,13 +14,12 @@ Takt job JSON --stdin--> claude_worker.py --> claude -p --output-format json
 cat job.json | ./claude_worker.py
 ```
 
-Takt/Capsule:
+Host integration:
 
 ```bash
-takt_runner_app \
-  --runtime capsule \
+<host-runner> --runtime capsule \
   --capsule-worker /path/to/capsule/adapters/claude_code/claude_worker.py \
-  --capsule-artifact-dir /var/lib/takt/artifacts
+  --capsule-artifact-dir /var/lib/capsule/artifacts
 ```
 
 The worker uses the existing Claude Code login/token plan. It does not read or
@@ -28,7 +27,7 @@ print credentials.
 
 ## Input
 
-The worker reads the Takt job JSON and uses:
+The worker reads the job JSON and uses:
 
 - `prompt_ref` (`file://` or local path) for the task prompt;
 - `model` for `--model`;
