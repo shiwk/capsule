@@ -6,6 +6,7 @@ applications:
 
 - `AgentRuntime` — the harness port;
 - `AgentSpec` / `AgentTask` / `AgentResult` — runtime contracts;
+- `Policy` — sandbox/network/tools/max turns/wall time/child limits;
 - `ToolRegistry` / `Budget` / `TraceContext` — execution context;
 - `ProcessRunner` / `ProcessAgentRuntime` — harness process adapter;
 - `ArtifactStore` — memory and filesystem artifacts;
@@ -47,6 +48,11 @@ ctest --test-dir /tmp/capsule-build --output-on-failure
 
 The smoke test covers artifacts, secrets, the fake runtime and a POSIX process
 runtime round-trip. It does not call a model or the network.
+
+`ProcessAgentRuntime` exposes `prompt_ref`, `policy.sandbox`, `policy.network`,
+tool names, max turns, wall seconds, max children and max depth through
+`CAPSULE_AGENT_*` / `CAPSULE_POLICY_*` environment variables. Policy generation
+still belongs to the caller; Capsule only carries and exposes it.
 
 ## Status
 

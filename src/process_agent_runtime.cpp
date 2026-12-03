@@ -11,9 +11,28 @@ namespace capsule
             ProcessSpec process = spec_;
             process.env.emplace_back("CAPSULE_AGENT_ID", spec.id);
             process.env.emplace_back("CAPSULE_AGENT_ROLE", spec.role);
+            process.env.emplace_back("CAPSULE_AGENT_PROMPT_REF", spec.prompt_ref);
             process.env.emplace_back("CAPSULE_AGENT_GOAL", task.goal);
             process.env.emplace_back("CAPSULE_AGENT_OUTPUT_SCHEMA",
                                      task.output_schema_json);
+            process.env.emplace_back("CAPSULE_POLICY_SANDBOX", spec.policy.sandbox);
+            process.env.emplace_back("CAPSULE_POLICY_NETWORK", spec.policy.network);
+            process.env.emplace_back("CAPSULE_POLICY_MAX_TURNS",
+                                     std::to_string(spec.policy.max_turns));
+            process.env.emplace_back("CAPSULE_POLICY_WALL_SECONDS",
+                                     std::to_string(spec.policy.wall_seconds));
+            process.env.emplace_back("CAPSULE_POLICY_MAX_CHILDREN",
+                                     std::to_string(spec.policy.max_children));
+            process.env.emplace_back("CAPSULE_POLICY_MAX_DEPTH",
+                                     std::to_string(spec.policy.max_depth));
+            std::string tools;
+            for (const auto &tool : spec.policy.tools)
+            {
+                if (!tools.empty())
+                    tools += ",";
+                tools += tool;
+            }
+            process.env.emplace_back("CAPSULE_POLICY_TOOLS", tools);
 
             const std::string payload =
                 task.input_json.empty() ? "{}" : task.input_json;

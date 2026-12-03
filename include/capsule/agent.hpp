@@ -21,11 +21,24 @@ namespace capsule
             int max_seconds = 300;
         };
 
+        struct Policy
+        {
+            std::string sandbox = "workspace-write";
+            std::string network = "none";
+            std::vector<std::string> tools;
+            int max_turns = 0;
+            int wall_seconds = 0;
+            int max_children = 0;
+            int max_depth = 0;
+        };
+
         struct AgentSpec
         {
             AgentId id;
             std::string role;
             std::string task_type = "agent";
+            std::string prompt_ref;
+            Policy policy;
             std::vector<std::string> tools;
             Budget budget;
         };
