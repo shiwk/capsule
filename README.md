@@ -42,21 +42,23 @@ ctest --test-dir /tmp/capsule-build --output-on-failure
 
 CTest runs five suites: `capsule_smoke` (contracts, fake runtime, process
 runtime), `capsule_io_test` (filesystem artifacts, env/file secrets, policy
-environment injection), `capsule_sandbox_test` (Docker argv and limits),
+environment injection, wall-clock termination), `capsule_sandbox_test` (Docker
+argv and limits),
 `capsule_claude_worker` and `capsule_codex_worker`. The worker suites mock
 their CLIs and do not call a model or the network.
 
 `ProcessAgentRuntime` exposes `prompt_ref`, `policy.sandbox`, `policy.network`,
 tool names, max turns, wall seconds, max children and max depth through
-`CAPSULE_AGENT_*` / `CAPSULE_POLICY_*` environment variables. Policy generation
-still belongs to the caller; Capsule only carries and exposes it.
+`CAPSULE_AGENT_*` / `CAPSULE_POLICY_*` environment variables. It also enforces
+`policy.wall_seconds` as the child-process timeout, falling back to
+`budget.max_seconds`. Policy generation still belongs to the caller.
 
 ## Status
 
 First version: contracts, fake and process runtimes, Claude Code and Codex
 harness workers, a Docker container sandbox primitive, artifact and secret
-adapters. Not yet included: prebuilt harness images, budget enforcement,
-artifact URI store and remote runtime transport.
+adapters. Not yet included: prebuilt harness images, step/turn budget
+enforcement, artifact URI store and remote runtime transport.
 
 ## Rules
 

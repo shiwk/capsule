@@ -9,6 +9,12 @@ namespace capsule
                                              AgentContext &context)
         {
             ProcessSpec process = spec_;
+            // A per-agent wall limit overrides the runtime default.  Budget is
+            // the fallback when the policy leaves wall_seconds unset.
+            if (spec.policy.wall_seconds > 0)
+                process.timeout_seconds = spec.policy.wall_seconds;
+            else if (spec.budget.max_seconds > 0)
+                process.timeout_seconds = spec.budget.max_seconds;
             process.env.emplace_back("CAPSULE_AGENT_ID", spec.id);
             process.env.emplace_back("CAPSULE_AGENT_ROLE", spec.role);
             process.env.emplace_back("CAPSULE_AGENT_PROMPT_REF", spec.prompt_ref);

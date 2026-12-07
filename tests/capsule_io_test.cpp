@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -109,6 +110,30 @@ int main()
     if (int line = check(result.ok, __LINE__))
         return line;
     if (int line = check(result.output_json == "file:///prompt.md|read-only", __LINE__))
+        return line;
+
+    sdk::ProcessSpec slowProcess;
+    slowProcess.executable = "/bin/sh";
+    slowProcess.args = {"-c", "sleep 5"};
+    slowProcess.timeout_seconds = 60;
+    sdk::ProcessAgentRuntime slowRuntime(slowProcess);
+
+    sdk::AgentSpec slowSpec;
+    slowSpec.id = "slow-agent";
+    slowSpec.policy.wall_seconds = 1;
+    sdk::AgentContext slowContext{tools, budget, trace, []() { return false; }};
+    const auto slowStarted = std::chrono::steady_clock::now();
+    const sdk::AgentResult slowResult = slowRuntime.run(slowSpec, task, slowContext);
+    const auto slowElapsed =
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - slowStarted);
+    if (int line = check(!slowResult.ok, __LINE__))
+        return line;
+    if (int line = check(
+            slowResult.error.find("timeout after 1s") != std::string::npos,
+            __LINE__))
+        return line;
+    if (int line = check(slowElapsed.count() < 4000, __LINE__))
         return line;
 
     std::remove(secretPath.c_str());
