@@ -127,6 +127,7 @@ namespace capsule
 
             if (pid == 0)
             {
+                setpgid(0, 0);
                 dup2(inPipe[0], STDIN_FILENO);
                 dup2(outPipe[1], STDOUT_FILENO);
                 dup2(errPipe[1], STDERR_FILENO);
@@ -209,13 +210,13 @@ namespace capsule
                 if (cancelled && cancelled())
                 {
                     outcome.cancelled = true;
-                    kill(pid, SIGKILL);
+                    kill(-pid, SIGKILL);
                     break;
                 }
                 if (std::chrono::steady_clock::now() >= deadline)
                 {
                     timedOut = true;
-                    kill(pid, SIGKILL);
+                    kill(-pid, SIGKILL);
                     break;
                 }
                 if (heartbeat &&
@@ -225,7 +226,7 @@ namespace capsule
                     if (!heartbeat())
                     {
                         outcome.cancelled = true;
-                        kill(pid, SIGKILL);
+                        kill(-pid, SIGKILL);
                         break;
                     }
                     lastHeartbeat = std::chrono::steady_clock::now();
