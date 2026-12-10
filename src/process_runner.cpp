@@ -156,6 +156,7 @@ namespace capsule
                 _exit(127);
             }
 
+            setpgid(pid, pid);
             closeFd(inPipe[0]);
             closeFd(outPipe[1]);
             closeFd(errPipe[1]);
@@ -277,6 +278,8 @@ namespace capsule
 
             if (timedOut || outcome.cancelled)
                 waitpid(pid, &status, 0);
+            else if (childDone)
+                kill(-pid, SIGKILL);
             drain(outPipe[0], outcome.output);
             drain(errPipe[0], outcome.error);
             closeFd(inPipe[1]);
