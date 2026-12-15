@@ -22,6 +22,10 @@ namespace capsule
         struct ContainerSpec
         {
             std::string image;
+            // Optional explicit container name. A unique name lets a caller
+            // force-clean a container left behind when the docker CLI itself
+            // is killed.
+            std::string name;
             std::vector<std::string> command;
             std::vector<ContainerMount> mounts;
             std::string workdir;

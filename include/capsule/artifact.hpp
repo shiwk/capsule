@@ -24,6 +24,13 @@ namespace capsule
             virtual ~ArtifactStore() = default;
 
             virtual bool put(const Artifact &artifact) = 0;
+            // Network-backed stores bound the transfer by timeoutMs; local
+            // stores ignore it and run put().
+            virtual bool put(const Artifact &artifact, int timeoutMs)
+            {
+                (void)timeoutMs;
+                return put(artifact);
+            }
             virtual bool get(const std::string &key, Artifact &out) const = 0;
             virtual bool exists(const std::string &key) const = 0;
             virtual bool remove(const std::string &key) = 0;

@@ -18,6 +18,11 @@ namespace capsule
             process.executable = "docker";
             process.args = {"run", "--rm", "-i", "--network",
                             spec.network.empty() ? "none" : spec.network};
+            if (!spec.name.empty())
+            {
+                process.args.push_back("--name");
+                process.args.push_back(spec.name);
+            }
 
             if (spec.read_only)
                 process.args.push_back("--read-only");
