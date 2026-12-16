@@ -2,6 +2,7 @@
 #include "capsule/artifact.hpp"
 #include "capsule/process_agent_runtime.hpp"
 #include "capsule/secret.hpp"
+#include "capsule/process_runner.hpp"
 
 #include <string>
 
@@ -65,6 +66,41 @@ int main()
     if (int line = check(result.ok, __LINE__))
         return line;
     if (int line = check(result.output_json == task.input_json, __LINE__))
+        return line;
+
+    // Output that fits exactly is complete; one byte more is a hard failure.
+    sdk::ProcessSpec exact;
+    exact.executable = "/bin/sh";
+    exact.args = {"-c", "printf '1234567890'"};
+    exact.max_output_bytes = 10;
+    sdk::ProcessOutcome exactOutcome = sdk::runProcess(exact, "");
+    if (int line = check(exactOutcome.ok, __LINE__))
+        return line;
+    if (int line = check(exactOutcome.output == "1234567890", __LINE__))
+        return line;
+    if (int line = check(exactOutcome.stdout_bytes == 10, __LINE__))
+        return line;
+
+    exact.max_output_bytes = 9;
+    sdk::ProcessOutcome overflow = sdk::runProcess(exact, "");
+    if (int line = check(!overflow.ok, __LINE__))
+        return line;
+    if (int line = check(overflow.output_truncated, __LINE__))
+        return line;
+    if (int line = check(overflow.error == "output_limit_exceeded", __LINE__))
+        return line;
+    if (int line = check(overflow.stdout_bytes == 10, __LINE__))
+        return line;
+
+    sdk::ProcessSpec large;
+    large.executable = "/bin/sh";
+    large.args = {"-c", "i=0; while [ $i -lt 7000 ]; do printf '1234567890'; i=$((i+1)); done"};
+    sdk::ProcessOutcome largeOutcome = sdk::runProcess(large, "");
+    if (int line = check(!largeOutcome.ok, __LINE__))
+        return line;
+    if (int line = check(largeOutcome.stdout_bytes == 70000, __LINE__))
+        return line;
+    if (int line = check(largeOutcome.error == "output_limit_exceeded", __LINE__))
         return line;
 
     return 0;

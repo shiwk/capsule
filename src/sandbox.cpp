@@ -22,6 +22,7 @@ namespace capsule
             {
                 process.args.push_back("--name");
                 process.args.push_back(spec.name);
+                process.cleanup_command = {"docker", "rm", "-f", spec.name};
             }
 
             if (spec.read_only)

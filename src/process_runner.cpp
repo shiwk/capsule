@@ -23,6 +23,29 @@ namespace capsule
     {
         namespace
         {
+            void runCleanupCommand(const ProcessSpec &spec)
+            {
+                if (spec.cleanup_command.empty())
+                    return;
+                const pid_t pid = fork();
+                if (pid < 0)
+                    return;
+                if (pid == 0)
+                {
+                    setpgid(0, 0);
+                    std::vector<char *> argv;
+                    for (const std::string &arg : spec.cleanup_command)
+                        argv.push_back(const_cast<char *>(arg.c_str()));
+                    argv.push_back(nullptr);
+                    execvp(argv[0], argv.data());
+                    _exit(127);
+                }
+                int status = 0;
+                while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+                {
+                }
+            }
+
             void clearEnvironment()
             {
 #if defined(__APPLE__)
@@ -182,19 +205,31 @@ namespace capsule
             int status = 0;
             char buffer[4096];
 
-            auto drain = [&](int fd, std::string &target) {
+            bool stdoutOverflow = false;
+            auto drain = [&](int fd, std::string &target, bool stdoutStream) {
                 while (fd >= 0)
                 {
                     const ssize_t readCount = read(fd, buffer, sizeof(buffer));
                     if (readCount > 0)
                     {
+                        const std::size_t count =
+                            static_cast<std::size_t>(readCount);
+                        std::size_t &total = stdoutStream
+                            ? outcome.stdout_bytes : outcome.stderr_bytes;
+                        total += count;
                         if (target.size() < maxOutput)
                         {
                             const std::size_t room = maxOutput - target.size();
-                            target.append(
-                                buffer,
-                                std::min(room,
-                                         static_cast<std::size_t>(readCount)));
+                            target.append(buffer, std::min(room, count));
+                        }
+                        if (total > maxOutput)
+                        {
+                            if (stdoutStream) {
+                                stdoutOverflow = true;
+                                outcome.output_truncated = true;
+                            } else {
+                                outcome.error_truncated = true;
+                            }
                         }
                         continue;
                     }
@@ -250,9 +285,9 @@ namespace capsule
                 if (ready > 0)
                 {
                     if (fds[outIndex].revents & (POLLIN | POLLHUP))
-                        drain(outPipe[0], outcome.output);
+                        drain(outPipe[0], outcome.output, true);
                     if (fds[errIndex].revents & (POLLIN | POLLHUP))
-                        drain(errPipe[0], outcome.error);
+                        drain(errPipe[0], outcome.error, false);
                     if (inIndex >= 0 &&
                         fds[inIndex].revents & (POLLOUT | POLLERR))
                     {
@@ -280,11 +315,12 @@ namespace capsule
                 waitpid(pid, &status, 0);
             else if (childDone)
                 kill(-pid, SIGKILL);
-            drain(outPipe[0], outcome.output);
-            drain(errPipe[0], outcome.error);
+            drain(outPipe[0], outcome.output, true);
+            drain(errPipe[0], outcome.error, false);
             closeFd(inPipe[1]);
             closeFd(outPipe[0]);
             closeFd(errPipe[0]);
+            runCleanupCommand(spec);
 
             if (outcome.cancelled)
             {
@@ -298,6 +334,13 @@ namespace capsule
                     outcome.error += "\n";
                 outcome.error +=
                     "timeout after " + std::to_string(timeoutSeconds) + "s";
+                return outcome;
+            }
+
+            if (stdoutOverflow || outcome.output_truncated)
+            {
+                outcome.ok = false;
+                outcome.error = "output_limit_exceeded";
                 return outcome;
             }
 

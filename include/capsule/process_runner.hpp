@@ -21,6 +21,9 @@ namespace capsule
             std::size_t max_output_bytes = 64 * 1024;
             std::string working_dir;
             bool pass_payload_on_stdin = true;
+            // Executed after the process exits or is cancelled to release
+            // external resources (e.g. docker rm -f <name>).
+            std::vector<std::string> cleanup_command;
         };
 
         struct ProcessOutcome
@@ -30,6 +33,11 @@ namespace capsule
             int exit_code = 0;
             std::string output;
             std::string error;
+            // Actual bytes read from each stream, even when truncated.
+            std::size_t stdout_bytes = 0;
+            std::size_t stderr_bytes = 0;
+            bool output_truncated = false;
+            bool error_truncated = false;
         };
 
         /**
