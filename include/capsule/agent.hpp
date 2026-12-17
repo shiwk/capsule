@@ -56,6 +56,8 @@ namespace capsule
             std::string output_json;
             std::string error;
             std::string usage_json;
+            // True when the runtime could not confirm release of resources.
+            bool cleanup_pending = false;
         };
 
         struct ToolSpec

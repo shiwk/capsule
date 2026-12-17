@@ -9,6 +9,30 @@ namespace capsule
                                              AgentContext &context)
         {
             ProcessSpec process = spec_;
+            auto substitute = [&context](std::string &value)
+            {
+                const auto replaceAll = [&value](const std::string &token,
+                                                 const std::string &replacement)
+                {
+                    if (token.empty() || replacement.empty())
+                        return;
+                    std::size_t position = 0;
+                    while ((position = value.find(token, position)) != std::string::npos)
+                    {
+                        value.replace(position, token.size(), replacement);
+                        position += replacement.size();
+                    }
+                };
+                replaceAll("{attempt_id}", context.trace.attempt_id);
+                replaceAll("{trace_id}", context.trace.trace_id);
+                replaceAll("{correlation_id}", context.trace.correlation_id);
+            };
+            for (std::string &arg : process.args)
+                substitute(arg);
+            for (std::string &arg : process.cleanup_command)
+                substitute(arg);
+            for (auto &entry : process.env)
+                substitute(entry.second);
             // A per-agent wall limit overrides the runtime default.  Budget is
             // the fallback when the policy leaves wall_seconds unset.
             if (spec.policy.wall_seconds > 0)
@@ -49,6 +73,21 @@ namespace capsule
             AgentResult result;
             result.usage_json =
                 "{\"exit_code\":" + std::to_string(outcome.exit_code) + "}";
+            result.cleanup_pending = outcome.cleanup_pending;
+            if (outcome.cleanup_pending && !process.cleanup_command.empty())
+            {
+                std::string command;
+                for (const auto &argument : process.cleanup_command)
+                {
+                    if (!command.empty())
+                        command += ' ';
+                    command += argument;
+                }
+                result.error = "cleanup_pending: " + command;
+                if (outcome.cancelled)
+                    result.error += " (cancelled)";
+                return result;
+            }
             if (outcome.cancelled)
             {
                 result.error = "agent cancelled";
@@ -59,6 +98,8 @@ namespace capsule
                 result.error =
                     outcome.error.empty() ? "agent process failed"
                                           : outcome.error;
+                if (outcome.cleanup_pending)
+                    result.error = "cleanup_pending";
                 return result;
             }
             result.ok = true;

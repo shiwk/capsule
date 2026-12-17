@@ -29,6 +29,8 @@ namespace capsule
             std::string trace_id;
             std::string span_id;
             std::string correlation_id;
+            // Stable per-attempt identity used to name containers/directories.
+            std::string attempt_id;
         };
     }
 }

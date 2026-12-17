@@ -38,6 +38,7 @@ namespace capsule
             std::size_t stderr_bytes = 0;
             bool output_truncated = false;
             bool error_truncated = false;
+            bool cleanup_pending = false;
         };
 
         /**

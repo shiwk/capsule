@@ -23,16 +23,22 @@ namespace capsule
     {
         namespace
         {
-            void runCleanupCommand(const ProcessSpec &spec)
+            bool runCleanupCommand(const ProcessSpec &spec)
             {
                 if (spec.cleanup_command.empty())
-                    return;
+                    return true;
                 const pid_t pid = fork();
                 if (pid < 0)
-                    return;
+                    return false;
                 if (pid == 0)
                 {
                     setpgid(0, 0);
+                    const int nullFd = ::open("/dev/null", O_WRONLY);
+                    if (nullFd >= 0) {
+                        dup2(nullFd, STDOUT_FILENO);
+                        dup2(nullFd, STDERR_FILENO);
+                        close(nullFd);
+                    }
                     std::vector<char *> argv;
                     for (const std::string &arg : spec.cleanup_command)
                         argv.push_back(const_cast<char *>(arg.c_str()));
@@ -44,6 +50,7 @@ namespace capsule
                 while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
                 {
                 }
+                return WIFEXITED(status) && WEXITSTATUS(status) == 0;
             }
 
             void clearEnvironment()
@@ -320,22 +327,34 @@ namespace capsule
             closeFd(inPipe[1]);
             closeFd(outPipe[0]);
             closeFd(errPipe[0]);
-            runCleanupCommand(spec);
+            const bool cleanupOk = runCleanupCommand(spec);
+            if (!cleanupOk) {
+                outcome.cleanup_pending = true;
+                outcome.ok = false;
+                outcome.error = "cleanup_pending: failed to release resources";
+            }
 
             if (outcome.cancelled)
             {
+                outcome.ok = false;
                 if (outcome.error.empty())
                     outcome.error = "cancelled";
+                else if (!outcome.cleanup_pending)
+                    outcome.error = "cancelled: " + outcome.error;
                 return outcome;
             }
             if (timedOut)
             {
+                outcome.ok = false;
                 if (!outcome.error.empty() && outcome.error.back() != '\n')
                     outcome.error += "\n";
                 outcome.error +=
                     "timeout after " + std::to_string(timeoutSeconds) + "s";
                 return outcome;
             }
+
+            if (outcome.cleanup_pending)
+                return outcome;
 
             if (stdoutOverflow || outcome.output_truncated)
             {
