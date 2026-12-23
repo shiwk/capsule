@@ -20,6 +20,13 @@ namespace
 
 int main()
 {
+    // Original aggregate initialization order must stay source compatible.
+    sdk::AgentResult legacy{false, "{}", "x", "", true};
+    if (int line = check(legacy.cleanup_pending, __LINE__))
+        return line;
+    if (int line = check(!legacy.usage.present, __LINE__))
+        return line;
+
     sdk::MemoryArtifactStore artifacts;
     sdk::Artifact artifact;
     artifact.key = "reports/a.txt";

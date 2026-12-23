@@ -50,6 +50,24 @@ namespace capsule
             std::string output_schema_json;
         };
 
+        // Trusted metering attached by the execution runtime, outside the
+        // business output. Runtimes without reliable evidence leave present
+        // false instead of inventing counts from process output.
+        struct Usage
+        {
+            bool present = false;
+            std::string source;
+            std::string event_id;
+            std::string model;
+            std::string unit;
+            std::string measure = "measured";
+            bool has_total = false;
+            std::int64_t total = 0;
+            std::map<std::string, std::int64_t> details;
+            std::int64_t occurred_at_ms = 0;
+            std::string currency;
+        };
+
         struct AgentResult
         {
             bool ok = false;
@@ -58,6 +76,9 @@ namespace capsule
             std::string usage_json;
             // True when the runtime could not confirm release of resources.
             bool cleanup_pending = false;
+            // Appended after the original fields to preserve aggregate
+            // initialization compatibility of existing callers.
+            Usage usage;
         };
 
         struct ToolSpec

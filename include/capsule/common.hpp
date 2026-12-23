@@ -32,6 +32,19 @@ namespace capsule
             // Stable per-attempt identity used to name containers/directories.
             std::string attempt_id;
         };
+
+        // Adapters that only receive a local metering number must derive a
+        // stable, distinguishable event id from the attempt trace before
+        // reporting it as a metering source event.
+        inline std::string scopedUsageEventId(const TraceContext &trace,
+                                              const std::string &localId)
+        {
+            const std::string attempt = trace.attempt_id.empty()
+                ? trace.trace_id : trace.attempt_id;
+            if (trace.trace_id.empty() || trace.trace_id == attempt)
+                return attempt + "/" + localId;
+            return trace.trace_id + "/" + attempt + "/" + localId;
+        }
     }
 }
 
