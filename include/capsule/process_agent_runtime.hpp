@@ -25,8 +25,13 @@ namespace capsule
         class ProcessAgentRuntime : public AgentRuntime
         {
         public:
-            explicit ProcessAgentRuntime(ProcessSpec spec)
+            // Trusted metering is off by default.  Only a host that explicitly
+            // selects a trusted adapter may opt in; job fields, model output
+            // and environment variables cannot enable it.
+            explicit ProcessAgentRuntime(ProcessSpec spec,
+                                         bool trustUsageSidecar = false)
                 : spec_(std::move(spec))
+                , trustUsageSidecar_(trustUsageSidecar)
             {
             }
 
@@ -36,6 +41,7 @@ namespace capsule
 
         private:
             ProcessSpec spec_;
+            bool trustUsageSidecar_ = false;
         };
     }
 }

@@ -69,6 +69,10 @@ if(CAPSULE_BUILD_TESTS)
     target_link_libraries(capsule_sandbox_test PRIVATE capsule)
     add_test(NAME capsule_sandbox_test COMMAND capsule_sandbox_test)
 
+    add_executable(capsule_usage_test tests/capsule_usage_test.cpp)
+    target_link_libraries(capsule_usage_test PRIVATE capsule)
+    add_test(NAME capsule_usage_test COMMAND capsule_usage_test)
+
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
         add_test(
